@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小谷子 | 时空枢纽 3.4</title>
+    <style>
+        :root {
+            --bg-dark: #050508;
+            --panel-bg: rgba(20, 25, 40, 0.85);
+            --text-light: #e0e6ff;
+            --text-dim: #8a95b3;
+            
+            /* 霓虹色彩定义 - 亮度提升 */
+            --neon-red: #ff2a55;   
+            --neon-blue: #00f7ff;  
+            --neon-orange: #ffaa00;
+            --neon-gray: #8899aa;  
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', monospace, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            background-image: 
+                linear-gradient(rgba(0, 247, 255, 0.08) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(0, 247, 255, 0.08) 2px, transparent 2px);
+            background-size: 40px 40px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--neon-blue);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 0 0 15px rgba(0, 247, 255, 0.6);
+            margin-bottom: 20px;
+            font-weight: 900;
+            border-bottom: 3px solid var(--neon-blue);
+            display: inline-block;
+            margin: 0 auto 20px auto;
+            padding: 0 20px 10px 20px;
+        }
+        
+        /* 通用面板样式 - 线条加粗 */
+        .tech-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(100, 200, 255, 0.3);
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+        }
+
+        /* 输入区域 */
+        .input-section {
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 247, 255, 0.15);
+        }
+
+        input, select, button {
+            padding: 12px 15px;
+            background: #1a1f2e;
+            border: 2px solid #4a5a7a;
+            color: var(--text-light);
+            border-radius: 4px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s ease;
+            font-weight: bold;
+        }
+
+        input[type="date"] {
+            color-scheme: dark; 
+            cursor: pointer;
+            min-width: 150px;
+        }
+        ::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        input:focus, select:focus { 
+            border-color: var(--neon-blue); 
+            box-shadow: 0 0 15px rgba(0, 247, 255, 0.3); 
+        }
+
+        button#addBtn {
+            background: var(--neon-blue);
+            border: 2px solid var(--neon-blue);
+            color: #000;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        button#addBtn:hover { 
+            background: #fff; 
+            box-shadow: 0 0 20px var(--neon-blue); 
+        }
+
+        /* 主布局 */
+        .main-layout {
+            display: flex;
+            flex: 1;
+            gap: 25px;
+            overflow: hidden;
+            min-height: 500px;
+        }
+
+        /* 四象限容器 */
+        .matrix-container {
+            flex: 3;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .quadrant {
+            padding: 15px;
+            overflow-y: auto;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .quadrant h3 {
+            margin-top: 0;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+            padding-bottom: 10px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            text-transform: uppercase;
+        }
+
+        /* 各象限特定样式 */
+        #q1 { border: 2px solid var(--neon-red); box-shadow: inset 0 0 15px rgba(255, 42, 85, 0.2); }
+        #q1 h3 { color: var(--neon-red); text-shadow: 0 0 8px var(--neon-red); }
+        
+        #q2 { border: 2px solid var(--neon-blue); box-shadow: inset 0 0 15px rgba(0, 247, 255, 0.2); }
+        #q2 h3 { color: var(--neon-blue); text-shadow: 0 0 8px var(--neon-blue); }
+        
+        #q3 { border: 2px solid var(--neon-orange); box-shadow: inset 0 0 15px rgba(255, 170, 0, 0.2); }
+        #q3 h3 { color: var(--neon-orange); text-shadow: 0 0 8px var(--neon-orange); }
+        
+        #q4 { border: 2px solid var(--neon-gray); }
+        #q4 h3 { color: var(--neon-gray); }
+
+        /* 任务卡片 */
+        .task-card {
+            background: rgba(255,255,255,0.07);
+            margin-bottom: 10px;
+            padding: 12px;
+            border-radius: 4px;
+            border-left: 4px solid;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+            cursor: grab;
+        }
+        .task-card:hover { background: rgba(255,255,255,0.15); transform: translateX(3px); }
+
+        #q1 .task-card { border-color: var(--neon-red); }
+        #q2 .task-card { border-color: var(--neon-blue); }
+        #q3 .task-card { border-color: var(--neon-orange); }
+        #q4 .task-card { border-color: var(--neon-gray); }
+
+        /* 拖拽视觉反馈 */
+        .task-card.dragging {
+            opacity: 0.4;
+            border: 3px dashed var(--neon-blue);
+        }
+        .quadrant.drag-over {
+            background-color: rgba(0, 247, 255, 0.1);
+            border: 3px dashed var(--neon-blue) !important;
+        }
+
+        .task-info { display: flex; flex-direction: column; }
+        .task-text { font-weight: bold; letter-spacing: 0.5px; }
+        .task-date { 
+            font-size: 0.85em; 
+            color: var(--text-dim); 
+            margin-top: 5px; 
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+        
+        /* 倒计时数字高亮样式 */
+        .highlight-n {
+            color: #ffd700; /* Bright yellow/gold */
+            font-weight: 900; 
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.7);
+        }
+
+        .delete-btn { 
+            color: var(--neon-red); 
+            cursor: pointer; 
+            background: none; 
+            border: 1px solid transparent; 
+            font-size: 1.4em; 
+            line-height: 1;
+            padding: 0 5px;
+        }
+        .delete-btn:hover { border: 1px solid var(--neon-red); background: rgba(255, 42, 85, 0.2); }
+
+        /* 日历区域 */
+        .calendar-container {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            border: 3px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 247, 255, 0.1);
+        }
+
+        .calendar-header { 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: var(--neon-blue);
+            font-weight: 900;
+            font-size: 1.3em;
+            border-bottom: 2px solid rgba(0, 247, 255, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 5px 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .nav-btn:hover { background: var(--neon-blue); color: #000; }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            text-align: center;
+            flex-grow: 1; 
+        }
+
+        .cal-day-name { color: var(--text-dim); font-weight: bold; text-transform: uppercase; }
+        .cal-day { 
+            padding: 10px 5px; 
+            border-radius: 4px; 
+            background: rgba(255,255,255,0.05);
+            border: 2px solid transparent;
+            font-size: 1em; 
+            position: relative;
+            transition: all 0.2s;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+        
+        .cal-day:hover { border-color: var(--text-light); background: rgba(255,255,255,0.1); }
+
+        /* 今天 */
+        .cal-day.today { 
+            border: 2px solid var(--neon-blue); 
+            color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 247, 255, 0.2);
+        }
+        
+        /* 有任务的一天 */
+        .cal-day.has-task { 
+            border-bottom: 3px solid var(--neon-red);
+            cursor: help;
+        }
+        .cal-day.has-task::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 6px;
+            height: 6px;
+            background-color: var(--neon-red);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--neon-red);
+        }
+
+        /* 悬停浮窗 (Tooltip) */
+        #taskTooltip {
+            position: absolute;
+            display: none;
+            background: rgba(10, 10, 15, 0.95);
+            border: 2px solid var(--neon-blue);
+            padding: 15px;
+            border-radius: 8px;
+            min-width: 200px;
+            max-width: 300px;
+            z-index: 1000;
+            box-shadow: 0 0 25px rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            pointer-events: none;
+        }
+        #taskTooltip h4 {
+            margin: 0 0 10px 0;
+            color: var(--neon-blue);
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+            font-size: 1em;
+        }
+        .tooltip-item {
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+        }
+        .tooltip-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+            display: inline-block;
+        }
+
+        /* 响应式 */
+        @media (max-width: 900px) {
+            .main-layout { flex-direction: column; overflow: auto; }
+            .matrix-container { grid-template-columns: 1fr; min-height: 800px; flex: none;}
+            .calendar-container { min-height: 450px; flex: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>⚡ 小谷子 | 任务控制终端 3.4</h1>
+
+    <div class="input-section tech-panel">
+        <input type="text" id="taskInput" placeholder="> 指令名称..." style="flex:2;">
+        <select id="quadrantSelect" style="flex:1;">
+            <option value="q1">🔴 紧急且重要</option>
+            <option value="q2" selected>🔵 重要不紧急</option>
+            <option value="q3">🟠 紧急不重要</option>
+            <option value="q4">⚪ 不重要不紧急</option>
+        </select>
+        <input type="date" id="dateInput" style="flex:0.8;">
+        <button id="addBtn" onclick="addTask()">执行写入</button>
+    </div>
+
+    <div class="main-layout">
+        <div class="matrix-container">
+            <div class="quadrant tech-panel" id="q1">
+                <h3>💥 紧急且重要</h3>
+                <div id="list-q1" style="flex:1;"></div>
+            </div>
+            <div class="quadrant tech-panel" id="q2">
+                <h3>💠 重要不紧急 (Focus)</h3>
+                <div id="list-q2" style="flex:1;"></div>
+            </div>
+            <div class="quadrant tech-panel" id="q3">
+                <h3>🔥 紧急不重要</h3>
+                <div id="list-q3" style="flex:1;"></div>
+            </div>
+            <div class="quadrant tech-panel" id="q4">
+                <h3>💤 不重要也不紧急</h3>
+                <div id="list-q4" style="flex:1;"></div>
+            </div>
+        </div>
+
+        <div class="calendar-container tech-panel">
+            <div class="calendar-header">
+                <button class="nav-btn" onclick="changeMonth(-1)">< PREV</button>
+                <span id="currentMonthLabel" style="font-family: 'Courier New';"></span>
+                <button class="nav-btn" onclick="changeMonth(1)">NEXT ></button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid">
+                </div>
+            <div style="margin-top: 15px; font-size: 0.8em; color: var(--text-dim); text-align: center;">
+                <p>> 悬停在带有红点的日期上查看详细情报。</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="taskTooltip"></div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem('guziTechTasks3')) || [];
+        let currentViewDate = new Date();
+        const tooltip = document.getElementById('taskTooltip');
+        const colorMap = {
+            'q1': '#ff2a55',
+            'q2': '#00f7ff',
+            'q3': '#ffaa00',
+            'q4': '#8899aa'
+        };
+
+        window.onload = function() {
+            renderTasks();
+            renderCalendar();
+            document.getElementById('dateInput').valueAsDate = new Date();
+            initializeDragAndDrop();
+        };
+
+        function saveData() {
+            localStorage.setItem('guziTechTasks3', JSON.stringify(tasks));
+        }
+        
+        function getCountdownText(dateString) {
+            if (!dateString) return 'No Deadline';
+
+            const deadline = new Date(dateString);
+            deadline.setHours(23, 59, 59, 999); 
+            const now = new Date();
+            const diffTime = deadline.getTime() - now.getTime();
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            const highlightStart = '<span class="highlight-n">';
+            const highlightEnd = '</span>';
+
+            if (diffDays < 0) {
+                return '🚨 OVERDUE!';
+            } else if (diffDays === 0) {
+                return '🔥 DUE TODAY!';
+            } else if (diffDays === 1) {
+                return '🚀 DUE TOMORROW!';
+            } else {
+                return `T-Minus ${highlightStart}${diffDays}${highlightEnd} Days`;
+            }
+        }
+
+        function initializeDragAndDrop() {
+            const quadrants = document.querySelectorAll('.quadrant');
+            quadrants.forEach(q => {
+                q.addEventListener('dragover', handleDragOver);
+                q.addEventListener('dragenter', handleDragEnter);
+                q.addEventListener('dragleave', handleDragLeave);
+                q.addEventListener('drop', handleDrop);
+            });
+        }
+
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.dataset.taskId);
+            e.dataTransfer.effectAllowed = 'move';
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault(); 
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDragEnter(e) {
+            e.preventDefault();
+            const targetQuadrant = e.target.closest('.quadrant');
+            if (targetQuadrant) {
+                targetQuadrant.classList.add('drag-over');
+            }
+        }
+
+        function handleDragLeave(e) {
+            const targetQuadrant = e.target.closest('.quadrant');
+            if (targetQuadrant) {
+                targetQuadrant.classList.remove('drag-over');
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+
+            document.querySelectorAll('.quadrant').forEach(q => q.classList.remove('drag-over'));
+            document.querySelector('.task-card.dragging')?.classList.remove('dragging');
+
+            const taskId = parseInt(e.dataTransfer.getData('text/plain'));
+            const newQuadrantEl = e.target.closest('.quadrant');
+            if (!newQuadrantEl) return; 
+
+            const newQuadrantId = newQuadrantEl.id; 
+
+            const taskIndex = tasks.findIndex(t => t.id === taskId);
+            if (taskIndex > -1 && tasks[taskIndex].quadrant !== newQuadrantId) {
+                tasks[taskIndex].quadrant = newQuadrantId;
+                saveData();
+                renderTasks(); 
+                renderCalendar(); 
+            }
+        }
+
+        function renderTasks() {
+            ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+                const list = document.getElementById(`list-${q}`);
+                list.innerHTML = '';
+                
+                const filteredTasks = tasks.filter(t => t.quadrant === q);
+                filteredTasks.sort((a, b) => {
+                    if (!a.date) return 1; 
+                    if (!b.date) return -1;
+                    return new Date(a.date) - new Date(b.date)
+                });
+
+                filteredTasks.forEach(t => {
+                    let dateText = '';
+                    if (t.quadrant === 'q1' || t.quadrant === 'q2') {
+                        dateText = getCountdownText(t.date); 
+                    } else {
+                        dateText = `DUE: ${t.date || 'No Date'}`;
+                    }
+                    
+                    const div = document.createElement('div');
+                    div.className = 'task-card';
+                    
+                    div.setAttribute('draggable', true);
+                    div.setAttribute('data-task-id', t.id);
+                    div.addEventListener('dragstart', handleDragStart);
+
+                    div.innerHTML = `
+                        <div class="task-info">
+                            <span class="task-text">${t.text}</span>
+                            <span class="task-date">[ ${dateText} ]</span>
+                        </div>
+                        <button class="delete-btn" onclick="deleteTask(${t.id})">×</button>
+                    `;
+                    list.appendChild(div);
+                });
+            });
+        }
+        
+        function addTask() {
+            const text = document.getElementById('taskInput').value;
+            const quadrant = document.getElementById('quadrantSelect').value;
+            const date = document.getElementById('dateInput').value;
+
+            if (text.trim() === "") {
+                alert("【错误】指令为空，请输入任务内容。");
+                return;
+            }
+
+            const task = {
+                id: Date.now(),
+                text: text,
+                quadrant: quadrant,
+                date: date
+            };
+
+            tasks.push(task);
+            saveData();
+            renderTasks();
+            renderCalendar();
+            
+            document.getElementById('taskInput').value = ''; 
+        }
+
+        function deleteTask(id) {
+            if(confirm('> 确认删除此数据记录？')) {
+                tasks = tasks.filter(t => t.id !== id);
+                saveData();
+                renderTasks();
+                renderCalendar();
+                hideTooltip();
+            }
+        }
+
+        function changeMonth(step) {
+            currentViewDate.setMonth(currentViewDate.getMonth() + step);
+            renderCalendar();
+        }
+
+        function showTooltip(e, dateStr, dayTasks) {
+            let content = `<h4>📅 ${dateStr} 任务清单</h4>`;
+            dayTasks.forEach(t => {
+                content += `
+                    <div class="tooltip-item">
+                        <span class="tooltip-dot" style="background-color: ${colorMap[t.quadrant]}"></span>
+                        <span>${t.text}</span>
+                    </div>
+                `;
+            });
+            
+            tooltip.innerHTML = content;
+            tooltip.style.display = 'block';
+            moveTooltip(e);
+        }
+
+        // --- UPDATED: 智能定位 Tooltip 函数 (新增垂直检查) ---
+        function moveTooltip(e) {
+            const tooltipWidth = tooltip.offsetWidth;
+            const tooltipHeight = tooltip.offsetHeight; // 获取高度
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight; // 获取视窗高度
+            
+            // 默认定位：右下角
+            let x = e.pageX + 15; 
+            let y = e.pageY + 15; 
+
+            const calGridRect = document.getElementById('calendarGrid').getBoundingClientRect();
+            
+            let positionHorizontal = 'right';
+            let positionVertical = 'bottom';
+
+            // 1. 水平定位检查 (是否靠近右边缘，需左移)
+            if (e.clientX >= calGridRect.left && e.clientX <= calGridRect.right) {
+                const mouseXInGrid = e.clientX - calGridRect.left;
+                const gridWidth = calGridRect.width;
+                
+                // 如果在日历的后两列 (周五/周六)
+                if (mouseXInGrid > (gridWidth / 7) * 5) { 
+                    positionHorizontal = 'left';
+                }
+            }
+
+            // 2. 垂直定位检查 (是否靠近底边缘，需上移)
+            // 如果 Tooltip 放在下面 (y + tooltipHeight) 会超出视窗底部 20px 边距
+            if (e.clientY + tooltipHeight + 20 > viewportHeight) {
+                positionVertical = 'top';
+            }
+            
+            // 3. 应用定位
+            
+            // 水平应用
+            if (positionHorizontal === 'left') {
+                x = e.pageX - tooltipWidth - 15; // 左上方/左下方
+            } else { // 'right'
+                x = e.pageX + 15; // 右上方/右下方
+            }
+
+            // 垂直应用
+            if (positionVertical === 'top') {
+                y = e.pageY - tooltipHeight - 15; // 上方
+            } else { // 'bottom'
+                y = e.pageY + 15; // 下方
+            }
+
+
+            // 4. 最终水平边界检查 (防止 Tooltip 跑到最左边或最右边)
+            if (x + tooltipWidth > viewportWidth - 20) {
+                 x = viewportWidth - tooltipWidth - 20;
+            }
+            if (x < 10) { 
+                x = 10;
+            }
+
+            tooltip.style.left = x + 'px';
+            tooltip.style.top = y + 'px';
+        }
+
+        function hideTooltip() {
+            tooltip.style.display = 'none';
+        }
+
+        function renderCalendar() {
+            const today = new Date(); 
+            const viewYear = currentViewDate.getFullYear();
+            const viewMonth = currentViewDate.getMonth();
+            
+            const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+            document.getElementById('currentMonthLabel').innerText = `${viewYear} | ${monthNames[viewMonth]}`;
+
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const daysOfWeek = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+            daysOfWeek.forEach(d => {
+                const div = document.createElement('div');
+                div.className = 'cal-day-name';
+                div.innerText = d;
+                grid.appendChild(div);
+            });
+
+            const firstDayJS = new Date(viewYear, viewMonth, 1).getDay();
+            const firstDay = (firstDayJS - 1 + 7) % 7; 
+            
+            const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+            for (let i = 0; i < firstDay; i++) {
+                grid.appendChild(document.createElement('div'));
+            }
+
+            for (let i = 1; i <= daysInMonth; i++) {
+                const div = document.createElement('div');
+                div.className = 'cal-day';
+                div.innerText = i;
+
+                if (i === today.getDate() && viewMonth === today.getMonth() && viewYear === today.getFullYear()) {
+                    div.classList.add('today');
+                }
+
+                const dateString = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+                const dayTasks = tasks.filter(t => t.date === dateString);
+                
+                if (dayTasks.length > 0) {
+                    div.classList.add('has-task');
+                    
+                    div.addEventListener('mouseenter', (e) => showTooltip(e, dateString, dayTasks));
+                    div.addEventListener('mousemove', (e) => moveTooltip(e));
+                    div.addEventListener('mouseleave', hideTooltip);
+                }
+
+                grid.appendChild(div);
+            }
+        }
+    </script>
+</body>
+</html>
